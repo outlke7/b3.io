@@ -1,0 +1,16 @@
+{
+  "name": "linkbuilder",
+  "version": "1.0.0",
+  "description": "منصة بناء صفحات شخصية بالسحب والإفلات مع خادم وقاعدة بيانات",
+  "type": "commonjs",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

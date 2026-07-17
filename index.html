@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صفحتي — منشئ الصفحة الشخصية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rakkas&family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2b241d;
+    --ink-soft:#5c5347;
+    --paper:#f4ecdf;
+    --paper-2:#eee3d0;
+    --card:#fffaf1;
+    --rust:#c1502e;
+    --rust-dark:#93381d;
+    --gold:#c99a3a;
+    --line: rgba(43,36,29,0.14);
+    --line-strong: rgba(43,36,29,0.28);
+    --radius: 14px;
+    --shadow: 0 10px 30px rgba(43,36,29,0.10), 0 2px 6px rgba(43,36,29,0.06);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Tajawal',sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 10% 10%, rgba(193,80,46,0.06), transparent 40%),
+      radial-gradient(circle at 90% 30%, rgba(201,154,58,0.08), transparent 40%),
+      var(--paper);
+    min-height:100vh;
+  }
+  .app{max-width:1360px;margin:0 auto;padding:28px 24px 80px;}
+
+  /* ===== Header ===== */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:26px;flex-wrap:wrap;gap:14px;
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand .mark{
+    width:44px;height:44px;border-radius:12px;
+    background:linear-gradient(155deg,var(--rust),var(--rust-dark));
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-family:'Rakkas',serif;font-size:22px;
+    box-shadow:var(--shadow);
+    transform:rotate(-4deg);
+  }
+  .brand h1{font-family:'Rakkas',serif;font-weight:400;font-size:26px;margin:0;letter-spacing:.5px;}
+  .brand p{margin:0;font-size:12.5px;color:var(--ink-soft);}
+  .actions{display:flex;gap:10px;}
+  .btn{
+    border:1.5px solid var(--line-strong);
+    background:var(--card);
+    color:var(--ink);
+    padding:10px 18px;
+    border-radius:999px;
+    font-family:'Tajawal',sans-serif;
+    font-weight:700;
+    font-size:14px;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:var(--shadow);}
+  .btn.primary{
+    background:linear-gradient(155deg,var(--rust),var(--rust-dark));
+    color:#fff;border-color:transparent;
+  }
+
+  /* ===== Layout ===== */
+  .layout{display:grid;grid-template-columns:420px 1fr;gap:28px;align-items:start;}
+  @media (max-width:980px){.layout{grid-template-columns:1fr;}}
+
+  /* ===== Editor Panel ===== */
+  .panel{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:20px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .tabs{display:flex;border-bottom:1px solid var(--line);}
+  .tab{
+    flex:1;text-align:center;padding:16px 8px;cursor:pointer;
+    font-weight:700;font-size:14.5px;color:var(--ink-soft);
+    border-bottom:3px solid transparent;
+    transition:all .15s ease;
+  }
+  .tab.active{color:var(--rust-dark);border-color:var(--rust);background:rgba(193,80,46,0.05);}
+  .tabpage{display:none;padding:22px;}
+  .tabpage.active{display:block;}
+
+  .section-title{
+    font-family:'Rakkas',serif;font-size:19px;font-weight:400;
+    margin:0 0 14px;color:var(--ink);
+    display:flex;align-items:center;gap:8px;
+  }
+  .section-title .num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:24px;height:24px;border-radius:50%;
+    background:var(--paper-2);font-family:'Tajawal';font-size:12px;font-weight:900;
+  }
+
+  label{display:block;font-size:12.5px;color:var(--ink-soft);font-weight:700;margin:0 0 6px;}
+  input[type=text], input[type=url], textarea, select{
+    width:100%;padding:10px 12px;border:1.5px solid var(--line);
+    border-radius:10px;background:var(--paper);
+    font-family:'Tajawal',sans-serif;font-size:14px;color:var(--ink);
+    outline:none;transition:border-color .15s ease;
+  }
+  input:focus, textarea:focus, select:focus{border-color:var(--rust);}
+  textarea{resize:vertical;min-height:56px;}
+  .field{margin-bottom:14px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+  .avatar-row{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+  .avatar-preview{
+    width:60px;height:60px;border-radius:50%;
+    background:var(--paper-2);border:2px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:26px;
+    flex-shrink:0;
+  }
+  .emoji-picker{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+  .emoji-opt{
+    width:34px;height:34px;border-radius:9px;border:1.5px solid var(--line);
+    background:var(--paper);display:flex;align-items:center;justify-content:center;
+    cursor:pointer;font-size:17px;transition:all .12s ease;
+  }
+  .emoji-opt:hover{border-color:var(--rust);transform:translateY(-1px);}
+  .emoji-opt.sel{border-color:var(--rust);background:rgba(193,80,46,0.12);}
+
+  hr.sep{border:none;border-top:1px dashed var(--line-strong);margin:20px 0;}
+
+  /* Blocks list */
+  .add-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px;}
+  .add-btn{
+    border:1.5px dashed var(--line-strong);background:var(--paper);
+    border-radius:12px;padding:12px 4px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    font-size:11.5px;font-weight:700;color:var(--ink-soft);
+    transition:all .15s ease;
+  }
+  .add-btn:hover{border-color:var(--rust);color:var(--rust-dark);background:#fff;}
+  .add-btn .ic{font-size:18px;}
+
+  .block-card{
+    background:var(--paper);border:1.5px solid var(--line);
+    border-radius:14px;padding:14px;margin-bottom:12px;
+    cursor:grab;position:relative;
+  }
+  .block-card.dragging{opacity:.4;}
+  .block-card.dragover{border-color:var(--rust);}
+  .block-head{display:flex;align-items:center;justify-content:between;gap:8px;margin-bottom:10px;}
+  .block-tag{
+    font-size:11px;font-weight:900;color:var(--rust-dark);
+    background:rgba(193,80,46,0.12);padding:3px 10px;border-radius:999px;
+  }
+  .block-tools{margin-inline-start:auto;display:flex;gap:6px;}
+  .icon-btn{
+    width:26px;height:26px;border-radius:8px;border:1px solid var(--line);
+    background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    font-size:13px;color:var(--ink-soft);
+  }
+  .icon-btn:hover{border-color:var(--rust);color:var(--rust-dark);}
+  .grip{color:var(--ink-soft);font-size:15px;opacity:.6;user-select:none;}
+
+  .icon-choice-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+
+  .empty-hint{
+    text-align:center;padding:34px 12px;color:var(--ink-soft);
+    border:1.5px dashed var(--line-strong);border-radius:14px;font-size:13.5px;
+  }
+
+  /* Theme tab */
+  .swatch-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;}
+  .swatch{
+    width:52px;height:52px;border-radius:12px;cursor:pointer;
+    border:2.5px solid transparent;position:relative;flex-shrink:0;
+  }
+  .swatch.sel{border-color:var(--ink);}
+  .swatch.sel::after{
+    content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:900;font-size:16px;text-shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+  .opt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;}
+  .opt-card{
+    border:1.5px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;
+    cursor:pointer;font-size:12px;font-weight:700;color:var(--ink-soft);background:var(--paper);
+    transition:all .15s ease;
+  }
+  .opt-card.sel{border-color:var(--rust);background:rgba(193,80,46,0.08);color:var(--rust-dark);}
+  .opt-card .preview-btn{
+    display:block;margin:0 auto 6px;width:60%;height:16px;background:var(--ink);
+  }
+  .color-input-wrap{display:flex;align-items:center;gap:10px;}
+  input[type=color]{width:44px;height:44px;border:none;border-radius:10px;padding:0;cursor:pointer;background:none;}
+
+  /* ===== Preview column ===== */
+  .preview-col{position:sticky;top:24px;display:flex;flex-direction:column;align-items:center;gap:14px;}
+  .preview-caption{font-size:13px;color:var(--ink-soft);font-weight:700;}
+  .phone{
+    width:340px;height:690px;border-radius:44px;
+    background:#111;padding:14px;box-shadow:0 25px 60px rgba(43,36,29,0.28);
+    position:relative;
+  }
+  .phone::before{
+    content:"";position:absolute;top:14px;left:50%;transform:translateX(-50%);
+    width:120px;height:22px;background:#111;border-radius:0 0 16px 16px;z-index:5;
+  }
+  .screen{
+    width:100%;height:100%;border-radius:32px;overflow:hidden;
+    position:relative;background:#fff;
+  }
+  .screen-scroll{
+    height:100%;overflow-y:auto;padding:56px 22px 30px;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .screen-scroll::-webkit-scrollbar{width:0;}
+
+  .p-avatar{
+    width:88px;height:88px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:38px;
+    background:rgba(255,255,255,0.55);
+    border:3px solid rgba(255,255,255,0.7);
+    margin-bottom:14px;
+  }
+  .p-name{font-weight:900;font-size:19px;margin:0 0 4px;text-align:center;}
+  .p-bio{font-size:13px;text-align:center;opacity:.85;margin:0 0 22px;line-height:1.7;max-width:260px;}
+  .p-blocks{width:100%;display:flex;flex-direction:column;gap:12px;}
+
+  .p-link{
+    display:flex;align-items:center;gap:10px;padding:14px 18px;
+    font-size:14px;font-weight:700;text-decoration:none;cursor:pointer;
+    transition:transform .12s ease;
+  }
+  .p-link:hover{transform:scale(1.02);}
+  .p-link .p-ic{font-size:17px;}
+  .p-heading{font-family:'Rakkas',serif;font-size:20px;text-align:center;margin:10px 0 -2px;}
+  .p-divider{width:100%;height:1px;background:currentColor;opacity:.25;margin:6px 0;}
+  .p-image{width:100%;border-radius:14px;overflow:hidden;}
+  .p-image img{width:100%;display:block;object-fit:cover;max-height:180px;}
+
+  .footer-note{font-size:11px;text-align:center;color:var(--ink-soft);opacity:0.55;margin-top:20px;}
+
+  /* ===== Publish bar ===== */
+  .publishbar{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:16px 20px;margin-bottom:22px;
+    display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;
+  }
+  .publishbar .pfield{flex:1;min-width:160px;margin-bottom:0;}
+  .publishbar label{margin-bottom:5px;}
+  .status-msg{font-size:13px;font-weight:700;margin-top:8px;flex-basis:100%;}
+  .status-msg.ok{color:#3d7a4a;}
+  .status-msg.err{color:var(--rust-dark);}
+  .status-msg.info{color:var(--ink-soft);}
+  .live-link{
+    display:inline-flex;align-items:center;gap:6px;background:var(--paper-2);
+    padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;
+    color:var(--rust-dark);text-decoration:none;flex-basis:100%;width:fit-content;
+  }
+  .live-link:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark">ص</div>
+      <div>
+        <h1>صفحتي</h1>
+        <p>منشئ صفحات شخصية بالسحب والإفلات — بدون أي كود</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="exportBtn">⬇ تصدير نسخة احتياطية</button>
+    </div>
+  </div>
+
+  <div class="publishbar">
+    <div class="pfield">
+      <label>رابط صفحتك — sitename.com/</label>
+      <input type="text" id="usernameInput" placeholder="username" dir="ltr" style="text-align:left">
+    </div>
+    <div class="pfield">
+      <label>رمز التعديل (احتفظ به لتعديل الصفحة لاحقًا)</label>
+      <input type="text" id="editKeyInput" placeholder="رمز سري ٤ أحرف فأكثر" dir="ltr" style="text-align:left">
+    </div>
+    <button class="btn" id="loadBtn">📂 فتح صفحة موجودة</button>
+    <button class="btn primary" id="publishBtn">🚀 حفظ ونشر</button>
+    <div class="status-msg info" id="statusMsg">أدخل اسمًا لصفحتك ورمز تعديل، ثم اضغط "حفظ ونشر" لإنشائها على الخادم.</div>
+  </div>
+
+  <div class="layout">
+
+    <!-- EDITOR -->
+    <div class="panel">
+      <div class="tabs">
+        <div class="tab active" data-tab="content">✏️ المحتوى</div>
+        <div class="tab" data-tab="design">🎨 التصميم</div>
+      </div>
+
+      <!-- CONTENT TAB -->
+      <div class="tabpage active" id="tab-content">
+
+        <div class="section-title"><span class="num">1</span> الملف الشخصي</div>
+        <div class="avatar-row">
+          <div class="avatar-preview" id="avatarPreview">👤</div>
+          <div style="flex:1">
+            <label>الرمز الرمزي (اختر أيقونة)</label>
+            <div class="emoji-picker" id="emojiPicker"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label>الاسم أو اسم العلامة</label>
+          <input type="text" id="nameInput" placeholder="مثال: سارة الأحمدي">
+        </div>
+        <div class="field">
+          <label>نبذة قصيرة</label>
+          <textarea id="bioInput" placeholder="مصممة جرافيك • أشارك أعمالي وروابطي هنا"></textarea>
+        </div>
+
+        <hr class="sep">
+
+        <div class="section-title"><span class="num">2</span> أضف عنصرًا</div>
+        <div class="add-row">
+          <div class="add-btn" data-add="link"><span class="ic">🔗</span> رابط</div>
+          <div class="add-btn" data-add="heading"><span class="ic">🗒️</span> عنوان</div>
+          <div class="add-btn" data-add="image"><span class="ic">🖼️</span> صورة</div>
+          <div class="add-btn" data-add="divider"><span class="ic">➖</span> فاصل</div>
+        </div>
+
+        <div class="section-title"><span class="num">3</span> عناصر الصفحة <span style="font-size:11px;font-weight:400;color:var(--ink-soft)">(اسحب لإعادة الترتيب)</span></div>
+        <div id="blocksList"></div>
+        <div class="empty-hint" id="emptyHint">لا توجد عناصر بعد — اضغط أحد الأزرار أعلاه لإضافة أول عنصر لصفحتك</div>
+      </div>
+
+      <!-- DESIGN TAB -->
+      <div class="tabpage" id="tab-design">
+
+        <div class="section-title"><span class="num">1</span> خلفية الصفحة</div>
+        <div class="swatch-row" id="bgSwatches"></div>
+
+        <div class="section-title"><span class="num">2</span> اللون المميز</div>
+        <div class="color-input-wrap">
+          <input type="color" id="accentColor" value="#c1502e">
+          <span style="font-size:13px;color:var(--ink-soft)">يُستخدم في الأزرار والعناوين</span>
+        </div>
+
+        <hr class="sep">
+
+        <div class="section-title"><span class="num">3</span> شكل الأزرار</div>
+        <div class="opt-grid" id="btnShapeOpts">
+          <div class="opt-card" data-shape="pill"><div class="preview-btn" style="border-radius:20px"></div>كبسولة</div>
+          <div class="opt-card" data-shape="soft"><div class="preview-btn" style="border-radius:8px"></div>ناعمة</div>
+          <div class="opt-card" data-shape="sharp"><div class="preview-btn" style="border-radius:0"></div>حادة</div>
+        </div>
+
+        <div class="section-title"><span class="num">4</span> نمط الأزرار</div>
+        <div class="opt-grid" id="btnFillOpts">
+          <div class="opt-card" data-fill="solid">🎨 معبأة</div>
+          <div class="opt-card" data-fill="outline">◻️ محددة</div>
+          <div class="opt-card" data-fill="glass">✨ زجاجية</div>
+        </div>
+
+        <hr class="sep">
+
+        <div class="section-title"><span class="num">5</span> الخط</div>
+        <div class="opt-grid" id="fontOpts">
+          <div class="opt-card" data-font="f1" style="font-family:'Rakkas',serif">تقليدي</div>
+          <div class="opt-card" data-font="f2" style="font-family:'Tajawal',sans-serif;font-weight:900">حديث</div>
+          <div class="opt-card" data-font="f3" style="font-family:'Tajawal',sans-serif;font-weight:300">أنيق</div>
+        </div>
+
+        <div class="section-title"><span class="num">6</span> الوضع</div>
+        <div class="opt-grid" id="modeOpts">
+          <div class="opt-card" data-mode="light">☀️ فاتح</div>
+          <div class="opt-card" data-mode="dark">🌙 داكن</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PREVIEW -->
+    <div class="preview-col">
+      <div class="preview-caption">معاينة حيّة</div>
+      <div class="phone">
+        <div class="screen">
+          <div class="screen-scroll" id="previewScreen"></div>
+        </div>
+      </div>
+      <div class="footer-note">هذه معاينة تجريبية داخل المتصفح — بيانات الجلسة الحالية فقط</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const BACKGROUNDS = [
+  {id:'grad1', css:'linear-gradient(160deg,#f4e3cf,#e7b98f)'},
+  {id:'grad2', css:'linear-gradient(160deg,#dfe9e3,#a9c9bb)'},
+  {id:'grad3', css:'linear-gradient(160deg,#e9d6f2,#c9a3dd)'},
+  {id:'grad4', css:'linear-gradient(160deg,#fde3e1,#f5a89f)'},
+  {id:'solid1', css:'#faf6ee'},
+  {id:'solid2', css:'#1c1c1c'},
+  {id:'grad5', css:'linear-gradient(160deg,#d8e4f2,#a9c2e0)'},
+  {id:'grad6', css:'linear-gradient(160deg,#2c2c2c,#54423a)'},
+];
+const EMOJIS = ['👤','😊','🌿','✨','🎨','📸','🎧','☕','🌙','🔥','🦋','🌊'];
+
+let state = {
+  profile:{avatar:'👤', name:'سارة الأحمدي', bio:'مصممة جرافيك • أشارك أعمالي وروابطي هنا'},
+  theme:{bg:'grad1', accent:'#c1502e', shape:'pill', fill:'solid', font:'f1', mode:'light'},
+  blocks:[
+    {id:cid(), type:'heading', text:'أهلاً بكم 👋'},
+    {id:cid(), type:'link', title:'موقعي الشخصي', url:'https://example.com', icon:'🌐'},
+    {id:cid(), type:'link', title:'تواصل عبر واتساب', url:'https://wa.me/', icon:'💬'},
+    {id:cid(), type:'divider'},
+    {id:cid(), type:'link', title:'أعمالي على إنستغرام', url:'https://instagram.com', icon:'📷'},
+  ]
+};
+
+function cid(){return 'b'+Math.random().toString(36).slice(2,9);}
+
+/* ---------- init static pickers ---------- */
+function initEmojiPicker(){
+  const el = document.getElementById('emojiPicker');
+  el.innerHTML = EMOJIS.map(e=>`<div class="emoji-opt ${e===state.profile.avatar?'sel':''}" data-e="${e}">${e}</div>`).join('');
+  el.querySelectorAll('.emoji-opt').forEach(o=>{
+    o.onclick = ()=>{ state.profile.avatar = o.dataset.e; syncAll(); };
+  });
+}
+function initBgSwatches(){
+  const el = document.getElementById('bgSwatches');
+  el.innerHTML = BACKGROUNDS.map(b=>`<div class="swatch ${b.id===state.theme.bg?'sel':''}" data-bg="${b.id}" style="background:${b.css}"></div>`).join('');
+  el.querySelectorAll('.swatch').forEach(s=>{
+    s.onclick = ()=>{ state.theme.bg = s.dataset.bg; syncAll(); };
+  });
+}
+function initOptGroup(containerId, key, attr){
+  document.querySelectorAll('#'+containerId+' .opt-card').forEach(c=>{
+    c.onclick = ()=>{ state.theme[key] = c.dataset[attr]; syncAll(); };
+  });
+}
+
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick = ()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.tabpage').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('tab-'+t.dataset.tab).classList.add('active');
+  };
+});
+
+document.getElementById('nameInput').oninput = e=>{ state.profile.name=e.target.value; renderPreview(); };
+document.getElementById('bioInput').oninput = e=>{ state.profile.bio=e.target.value; renderPreview(); };
+document.getElementById('accentColor').oninput = e=>{ state.theme.accent=e.target.value; renderPreview(); };
+
+document.querySelectorAll('.add-btn').forEach(b=>{
+  b.onclick = ()=>{
+    const type = b.dataset.add;
+    let block = {id:cid(), type};
+    if(type==='link') Object.assign(block,{title:'رابط جديد', url:'https://', icon:'🔗'});
+    if(type==='heading') Object.assign(block,{text:'عنوان جديد'});
+    if(type==='image') Object.assign(block,{url:''});
+    state.blocks.push(block);
+    renderBlocks(); renderPreview();
+  };
+});
+
+/* ---------- render editor blocks list ---------- */
+const LINK_ICONS = ['🔗','🌐','💬','✉️','📷','🎥','🎵','🛒','📍','⭐','📄','📞'];
+
+function renderBlocks(){
+  const list = document.getElementById('blocksList');
+  const empty = document.getElementById('emptyHint');
+  empty.style.display = state.blocks.length ? 'none' : 'block';
+  list.innerHTML = '';
+  state.blocks.forEach((blk, idx)=>{
+    const card = document.createElement('div');
+    card.className='block-card';
+    card.draggable = true;
+    card.dataset.idx = idx;
+
+    const tagNames = {link:'رابط', heading:'عنوان', image:'صورة', divider:'فاصل'};
+    let inner = `<div class="block-head">
+        <span class="grip">⠿⠿</span>
+        <span class="block-tag">${tagNames[blk.type]}</span>
+        <div class="block-tools">
+          <button class="icon-btn" data-del="${idx}" title="حذف">✕</button>
+        </div>
+      </div>`;
+
+    if(blk.type==='link'){
+      inner += `
+        <div class="field" style="margin-bottom:8px">
+          <input type="text" data-field="title" data-idx="${idx}" value="${escAttr(blk.title)}" placeholder="عنوان الرابط">
+        </div>
+        <div class="field" style="margin-bottom:8px">
+          <input type="url" data-field="url" data-idx="${idx}" value="${escAttr(blk.url)}" placeholder="https://">
+        </div>
+        <div class="icon-choice-row">
+          ${LINK_ICONS.map(ic=>`<div class="emoji-opt ${ic===blk.icon?'sel':''}" data-picon="${idx}" data-e="${ic}">${ic}</div>`).join('')}
+        </div>`;
+    } else if(blk.type==='heading'){
+      inner += `<input type="text" data-field="text" data-idx="${idx}" value="${escAttr(blk.text)}" placeholder="نص العنوان">`;
+    } else if(blk.type==='image'){
+      inner += `<input type="url" data-field="url" data-idx="${idx}" value="${escAttr(blk.url)}" placeholder="رابط الصورة (https://...)">`;
+    } else if(blk.type==='divider'){
+      inner += `<div style="font-size:12px;color:var(--ink-soft)">خط فاصل بسيط بين العناصر</div>`;
+    }
+    card.innerHTML = inner;
+    list.appendChild(card);
+  });
+
+  list.querySelectorAll('[data-field]').forEach(inp=>{
+    inp.oninput = ()=>{
+      const idx = +inp.dataset.idx;
+      state.blocks[idx][inp.dataset.field] = inp.value;
+      renderPreview();
+    };
+  });
+  list.querySelectorAll('[data-del]').forEach(btn=>{
+    btn.onclick = ()=>{
+      state.blocks.splice(+btn.dataset.del,1);
+      renderBlocks(); renderPreview();
+    };
+  });
+  list.querySelectorAll('[data-picon]').forEach(opt=>{
+    opt.onclick = ()=>{
+      const idx = +opt.dataset.picon;
+      state.blocks[idx].icon = opt.dataset.e;
+      renderBlocks(); renderPreview();
+    };
+  });
+
+  /* drag & drop reorder */
+  let dragSrc = null;
+  list.querySelectorAll('.block-card').forEach(card=>{
+    card.addEventListener('dragstart', e=>{
+      dragSrc = +card.dataset.idx;
+      card.classList.add('dragging');
+    });
+    card.addEventListener('dragend', ()=> card.classList.remove('dragging'));
+    card.addEventListener('dragover', e=>{
+      e.preventDefault();
+      card.classList.add('dragover');
+    });
+    card.addEventListener('dragleave', ()=> card.classList.remove('dragover'));
+    card.addEventListener('drop', e=>{
+      e.preventDefault();
+      card.classList.remove('dragover');
+      const destIdx = +card.dataset.idx;
+      if(dragSrc===null || dragSrc===destIdx) return;
+      const moved = state.blocks.splice(dragSrc,1)[0];
+      state.blocks.splice(destIdx,0,moved);
+      renderBlocks(); renderPreview();
+    });
+  });
+}
+
+function escAttr(s){ return (s||'').replace(/"/g,'&quot;'); }
+
+/* ---------- render live preview ---------- */
+function fontFamily(f){
+  if(f==='f1') return "'Rakkas',serif";
+  if(f==='f2') return "'Tajawal',sans-serif";
+  return "'Tajawal',sans-serif";
+}
+function fontWeight(f){
+  if(f==='f2') return 900;
+  if(f==='f3') return 300;
+  return 400;
+}
+
+function renderPreview(){
+  const t = state.theme;
+  const bgObj = BACKGROUNDS.find(b=>b.id===t.bg) || BACKGROUNDS[0];
+  const dark = t.mode==='dark';
+  const screen = document.getElementById('previewScreen');
+  const textColor = dark ? '#f4ecdf' : '#2b241d';
+
+  screen.parentElement.style.background = bgObj.css;
+  screen.style.color = textColor;
+  screen.style.fontFamily = fontFamily(t.font==='f1' ? 'f2' : t.font);
+
+  let btnBg, btnBorder, btnColor;
+  if(t.fill==='solid'){ btnBg=t.accent; btnBorder='transparent'; btnColor='#fff'; }
+  else if(t.fill==='outline'){ btnBg='transparent'; btnBorder=t.accent; btnColor=dark?'#fff':t.accent; }
+  else { btnBg= dark? 'rgba(255,255,255,0.14)':'rgba(255,255,255,0.55)'; btnBorder= dark? 'rgba(255,255,255,0.25)':'rgba(255,255,255,0.7)'; btnColor=textColor; }
+
+  let radius = t.shape==='pill' ? '999px' : t.shape==='soft' ? '12px' : '2px';
+
+  let html = `
+    <div class="p-avatar" style="background:${dark?'rgba(255,255,255,0.12)':'rgba(255,255,255,0.55)'}">${state.profile.avatar}</div>
+    <p class="p-name" style="font-family:${fontFamily(t.font)}">${escHtml(state.profile.name)||'اسمك هنا'}</p>
+    <p class="p-bio">${escHtml(state.profile.bio)||''}</p>
+    <div class="p-blocks">`;
+
+  state.blocks.forEach(blk=>{
+    if(blk.type==='link'){
+      html += `<a class="p-link" style="background:${btnBg};border:1.5px solid ${btnBorder};color:${btnColor};border-radius:${radius}">
+        <span class="p-ic">${blk.icon||'🔗'}</span><span>${escHtml(blk.title)||'رابط'}</span>
+      </a>`;
+    } else if(blk.type==='heading'){
+      html += `<div class="p-heading" style="font-family:${fontFamily(t.font)}">${escHtml(blk.text)||'عنوان'}</div>`;
+    } else if(blk.type==='divider'){
+      html += `<div class="p-divider"></div>`;
+    } else if(blk.type==='image'){
+      if(blk.url){
+        html += `<div class="p-image"><img src="${escAttr(blk.url)}" onerror="this.parentElement.style.display='none'"></div>`;
+      } else {
+        html += `<div class="p-image" style="background:${dark?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.06)'};height:120px;display:flex;align-items:center;justify-content:center;font-size:12px;color:${textColor};opacity:.6">أضف رابط صورة</div>`;
+      }
+    }
+  });
+
+  html += `</div><div class="footer-note" style="color:${textColor};margin-top:26px">صُنعت بواسطة صفحتي 🌿</div>`;
+  screen.innerHTML = html;
+}
+function escHtml(s){ return (s||'').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ---------- sync all UI from state (used after picker changes) ---------- */
+function syncAll(){
+  document.getElementById('avatarPreview').textContent = state.profile.avatar;
+  document.querySelectorAll('#emojiPicker .emoji-opt').forEach(o=>o.classList.toggle('sel', o.dataset.e===state.profile.avatar));
+  document.querySelectorAll('#bgSwatches .swatch').forEach(s=>s.classList.toggle('sel', s.dataset.bg===state.theme.bg));
+  document.querySelectorAll('#btnShapeOpts .opt-card').forEach(c=>c.classList.toggle('sel', c.dataset.shape===state.theme.shape));
+  document.querySelectorAll('#btnFillOpts .opt-card').forEach(c=>c.classList.toggle('sel', c.dataset.fill===state.theme.fill));
+  document.querySelectorAll('#fontOpts .opt-card').forEach(c=>c.classList.toggle('sel', c.dataset.font===state.theme.font));
+  document.querySelectorAll('#modeOpts .opt-card').forEach(c=>c.classList.toggle('sel', c.dataset.mode===state.theme.mode));
+  document.getElementById('accentColor').value = state.theme.accent;
+  document.getElementById('nameInput').value = state.profile.name;
+  document.getElementById('bioInput').value = state.profile.bio;
+  renderPreview();
+}
+
+/* ---------- export (backup only) ---------- */
+document.getElementById('exportBtn').onclick = ()=>{
+  const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'صفحتي-نسخة-احتياطية.json';
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+/* ---------- publish / save to server ---------- */
+const statusEl = document.getElementById('statusMsg');
+let pageExistsOnServer = false;
+
+function setStatus(msg, type){
+  statusEl.className = 'status-msg ' + (type||'info');
+  statusEl.innerHTML = msg;
+}
+
+async function checkAvailability(username){
+  const r = await fetch('/api/availability/' + encodeURIComponent(username));
+  return r.json();
+}
+
+document.getElementById('publishBtn').onclick = async ()=>{
+  const username = document.getElementById('usernameInput').value.trim().toLowerCase();
+  const editKey = document.getElementById('editKeyInput').value.trim();
+
+  if(!username){ setStatus('الرجاء إدخال اسم لصفحتك أولًا.', 'err'); return; }
+  if(!editKey || editKey.length < 4){ setStatus('رمز التعديل يجب أن يكون ٤ أحرف على الأقل.', 'err'); return; }
+
+  setStatus('جارٍ الحفظ...', 'info');
+  const payload = { username, editKey, profile: state.profile, theme: state.theme, blocks: state.blocks };
+
+  try{
+    let res, data;
+    if(pageExistsOnServer){
+      res = await fetch('/api/pages/' + encodeURIComponent(username), {
+        method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
+      });
+    } else {
+      res = await fetch('/api/pages', {
+        method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
+      });
+    }
+    data = await res.json();
+
+    if(!res.ok){
+      if(res.status === 409){
+        setStatus('اسم المستخدم محجوز بالفعل — جرّب اسمًا آخر، أو استخدم "فتح صفحة موجودة" إن كانت صفحتك.', 'err');
+      } else if(res.status === 403){
+        setStatus('رمز التعديل غير صحيح لهذا الاسم.', 'err');
+      } else {
+        setStatus(data.error || 'حدث خطأ غير متوقع.', 'err');
+      }
+      return;
+    }
+    pageExistsOnServer = true;
+    setStatus(`تم النشر بنجاح ✅ <br><a class="live-link" href="${data.url}" target="_blank">🔗 عرض صفحتك المباشرة: ${window.location.origin}${data.url}</a>`, 'ok');
+  } catch(e){
+    setStatus('تعذّر الاتصال بالخادم — تأكد أن الخادم يعمل.', 'err');
+  }
+};
+
+document.getElementById('loadBtn').onclick = async ()=>{
+  const username = document.getElementById('usernameInput').value.trim().toLowerCase();
+  const editKey = document.getElementById('editKeyInput').value.trim();
+  if(!username || !editKey){ setStatus('أدخل اسم الصفحة ورمز التعديل الخاص بها لفتحها.', 'err'); return; }
+
+  setStatus('جارٍ التحميل...', 'info');
+  try{
+    const res = await fetch(`/api/pages/${encodeURIComponent(username)}/edit?editKey=${encodeURIComponent(editKey)}`);
+    const data = await res.json();
+    if(!res.ok){
+      setStatus(data.error || 'تعذّر فتح الصفحة.', 'err');
+      return;
+    }
+    state.profile = data.profile;
+    state.theme = data.theme;
+    state.blocks = data.blocks;
+    pageExistsOnServer = true;
+    initEmojiPicker(); initBgSwatches();
+    syncAll(); renderBlocks();
+    setStatus('تم تحميل الصفحة بنجاح — يمكنك التعديل الآن ثم الحفظ.', 'ok');
+  } catch(e){
+    setStatus('تعذّر الاتصال بالخادم.', 'err');
+  }
+};
+
+/* ---------- boot ---------- */
+initEmojiPicker();
+initBgSwatches();
+initOptGroup('btnShapeOpts','shape','shape');
+initOptGroup('btnFillOpts','fill','fill');
+initOptGroup('fontOpts','font','font');
+initOptGroup('modeOpts','mode','mode');
+document.getElementById('nameInput').value = state.profile.name;
+document.getElementById('bioInput').value = state.profile.bio;
+document.querySelectorAll('#btnShapeOpts .opt-card').forEach(c=>c.classList.toggle('sel', c.dataset.shape===state.theme.shape));
+document.querySelectorAll('#btnFillOpts .opt-card').forEach(c=>c.classList.toggle('sel', c.dataset.fill===state.theme.fill));
+document.querySelectorAll('#fontOpts .opt-card').forEach(c=>c.classList.toggle('sel', c.dataset.font===state.theme.font));
+document.querySelectorAll('#modeOpts .opt-card').forEach(c=>c.classList.toggle('sel', c.dataset.mode===state.theme.mode));
+renderBlocks();
+renderPreview();
+</script>
+</body>
+</html>
